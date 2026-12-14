@@ -37,6 +37,7 @@ your-project/
 │   ├── data-model.md              ← Data model findings
 │   ├── security.md                ← Security findings
 │   ├── scaling-multi-tenancy.md   ← Scaling findings
+│   ├── git-delivery.md           ← Git history, pull requests, checks and delivery
 │   ├── tests.md                   ← Test coverage findings
 │   ├── logging-observability.md   ← Logging/monitoring findings
 │   └── deployment-backups.md      ← Deployment/backup findings
@@ -47,6 +48,18 @@ your-project/
 The `/vibecheck-fix` command updates these files as issues are resolved, so the `vibecheck/` folder always reflects current status.
 
 ## Installation
+
+### Codex skills
+
+From this repository, copy the files into a project you control. Check for local edits before replacing a previous installation.
+
+```bash
+for skill in audit explain fix status; do
+  dir=".agents/skills/vibecheck-$skill"
+  mkdir -p "$dir"
+  cp "vibecheck_${skill}.md" "$dir/SKILL.md"
+done
+```
 
 ### Claude Code (`.claude/commands/`)
 
@@ -170,11 +183,12 @@ Gets a plain-language explanation with fix options and trade-offs.
 - An AI coding agent that supports slash commands or custom prompts
 - A codebase to audit (works with any language/framework)
 - The agent needs read access to the full repository
+- Optional read-only access to the Git provider enables checks of PRs, branch rules and actual CI results. With local files alone, unavailable controls remain unverified.
 
 ## FAQ
 
 **Q: Can I commit the `vibecheck/` folder?**
-A: Yes! It's designed to be committed. It serves as documentation and a tracking tool for the team.
+A: Review confidentiality and sharing permissions first. Keep sensitive reports outside shared repositories.
 
 **Q: What if I disagree with a finding?**
 A: Mark it with `Status: Won't fix` and add a note explaining why. The status report will skip it.

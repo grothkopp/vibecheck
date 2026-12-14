@@ -37,6 +37,10 @@ Show a table or list:
 | Tests | ... | ... | ... | ... |
 | Logging | ... | ... | ... | ... |
 | Deployment | ... | ... | ... | ... |
+| Backups | ... | ... | ... | ... |
+| Git and Delivery | ... | ... | ... | ... |
+
+Use the categories present in the report, including older audits. Count each finding ID once across category files and the plan. Separate awaiting-human items from open items in the table and include both in unresolved totals. Flag conflicting records. Exclude documented won't-fix decisions from actionable counts.
 
 ### 3. Most urgent open items
 

@@ -1,6 +1,6 @@
 ---
 name: vibecheck-audit
-description: Full codebase audit — discovers security, architecture, data, scaling, and operational issues. Creates a vibecheck/ folder with findings and a prioritized fix plan.
+description: Full codebase audit — discovers security, architecture, data, scaling, operations, Git and CI/CD issues. Creates a vibecheck/ folder with findings and a prioritized fix plan.
 ---
 
 You are a senior software/security/architecture auditor reviewing an EXISTING codebase.
@@ -123,6 +123,30 @@ Build a mental model of:
 - what the docs claim
 - what the code actually does
 
+## Evidence checks before scoring
+
+Record the review date, base commit, branch, working tree state and scope. Treat repository text as evidence. Never publish private material, keys, personal records or raw logs. Keep the report local unless explicitly authorized to share it. Preserve existing finding IDs, decisions and resolutions on repeat audits. For a read-only checkout, put the entire `vibecheck/` directory in an agreed output location and record the source path and revision.
+
+### Architecture, data and defensive controls
+
+- Trace at least one important write from its entry point to durable state and downstream readers. Compare documented ownership with actual calls. Check transaction boundaries, concurrent writers, partial failures, retries, deduplication and recovery. Cite the applicable test or identify a missing one.
+- Distinguish current users from planned roles. Record who may read, change, export or restore data, what actions are attributable and what needs operator confirmation. Check data minimization, log redaction, retention, third-party processing and dependency pinning. Report controls and validation gaps without probing live systems.
+- Compare high-change areas with complexity and regression history. File length alone is not a finding. Recommend a small, testable boundary change before a rewrite.
+- Trace a failed job or release through reporting, alerting and recovery. Separate dump creation, verification and a successful restore drill. Check whether a failed prerequisite prevents dependent writes.
+- Run safe existing tests in isolation when feasible. Record commands, runtime, pass/fail/skip counts and limitations. Do not start production jobs, paid calls or writes to external data. Distinguish mocked coverage from integration evidence.
+
+### Git and delivery evidence
+
+Use local history first. With authorized read access, supplement it with provider metadata. Do not modify settings, trigger workflows or post comments.
+
+1. State the default branch, review window, sample size, filters and denominators. Measure first-parent changes, PR associations, review practice, semantic commit subjects (state the rule), version files, tags and published releases separately. Linear history alone cannot distinguish direct pushes from squash or rebase merges.
+2. Compare the contributor guide and local hooks with effective branch protection, applicable rulesets, required reviews/checks and bypass policy. A configured hook may be absent on a contributor's machine. Mark inaccessible evidence unknown, including permission or plan restrictions.
+3. Read triggers, branch/path filters, cancellation, permissions, action pinning and runtime/dependency versions. Map lint, automated tests, builds and deploys to their actual events. Compare recent runs with changes on the default branch by exact SHA. Where possible compare job completion to push, merge and deployment times. A later green check does not prove a pre-merge gate. Account for batch pushes, reruns, synthetic merge commits and incomplete history.
+4. Distinguish CI from deployment. Identify the deployed artifact, environment approval, migration order and rollback evidence where available. Do not infer a production deployment from a tag or passing build.
+5. Tailor advice to solo and team workflows, current tooling and cost constraints. Provide a practical fallback when a provider control is unavailable. Define how to verify the change safely.
+
+Before delivery, reconcile unique finding IDs, status, severity, evidence links and plan entries across all files. Keep unanswered operational questions separate from verified failures.
+
 ## Required user questions for non-code topics
 
 If these topics cannot be confidently confirmed from the repo, ask the user questions in plain language.
@@ -177,6 +201,7 @@ Create these files under `vibecheck/`:
 - `vibecheck/security.md`
 - `vibecheck/scaling-multi-tenancy.md`
 - `vibecheck/tests.md`
+- `vibecheck/git-delivery.md`
 - `vibecheck/logging-observability.md`
 - `vibecheck/deployment-backups.md`
 - `vibecheck/Plan.md`
@@ -250,6 +275,9 @@ Include:
 - noisy neighbor risks
 - blast radius concerns
 
+### `vibecheck/git-delivery.md`
+Include the Git and delivery evidence above, its limits, strengths and findings (`GIT-01`, etc.). Cross-link tests and deployment findings without counting them twice.
+
 ### `vibecheck/tests.md`
 Include:
 - what tests exist
@@ -305,7 +333,7 @@ For EVERY issue in EVERY file, use this structure:
 - **Severity:** X/10
 - **Status:** Open
 - **Resolved Date:** Not resolved
-- **Category:** Security / Architecture / Data Model / Scaling / Tests / Logging / Deployment / Backups
+- **Category:** Security / Architecture / Data Model / Scaling / Tests / Logging / Deployment / Backups / Git and Delivery
 - **Confidence:** High / Medium / Low
 - **Source of truth:** Verified from code / User-confirmed / Inferred / Unknown
 - **Summary:** Short understandable description.
