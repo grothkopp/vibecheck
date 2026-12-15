@@ -26,6 +26,8 @@ If the input is vague, search the findings for the best match and confirm with t
 2. Translate each finding into a plain-language explanation.
 3. Present options and trade-offs where applicable.
 
+For maintainability, explain the observed behavior and what change becomes difficult. Distinguish a large cohesive data table from a module mixing unrelated responsibilities. Show one example of a safe first extraction and what test protects it. A higher maintainability estimate is better, while a higher severity means more urgency.
+
 ## Required output per finding
 
 ### What is the problem?

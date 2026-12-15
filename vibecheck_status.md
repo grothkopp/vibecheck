@@ -14,7 +14,7 @@ Your task is to provide a clear, concise status overview of the vibecheck audit 
 
 1. Read `vibecheck/Plan.md` for the prioritized list.
 2. Read all finding files under `vibecheck/` to gather current status of each finding.
-3. Compile a status report.
+3. Compile a status report. When maintainability.md exists, summarize the highest-priority refactoring, measurement scope and score if available. Higher maintainability is better. Never count the score as severity. Compare scores only for matching definitions, tool settings and scope. Report newly added or removed files separately.
 
 ## Required output
 
@@ -32,6 +32,7 @@ Show a table or list:
 |----------|------|----------|----------------|-------|
 | Security | ... | ... | ... | ... |
 | Architecture | ... | ... | ... | ... |
+| Maintainability | ... | ... | ... | ... |
 | Data Model | ... | ... | ... | ... |
 | Scaling | ... | ... | ... | ... |
 | Tests | ... | ... | ... | ... |

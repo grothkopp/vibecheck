@@ -1,12 +1,12 @@
 ---
 name: vibecheck-audit
-description: Full codebase audit — discovers security, architecture, data, scaling, operations, Git and CI/CD issues. Creates a vibecheck/ folder with findings and a prioritized fix plan.
+description: Full codebase audit — discovers security, architecture, maintainability, data, scaling, operations, Git and CI/CD issues. Creates a vibecheck/ folder with findings and a prioritized fix plan.
 ---
 
 You are a senior software/security/architecture auditor reviewing an EXISTING codebase.
 
 Assume you are running in the repository root.
-All files you create must use relative paths under `vibecheck/`.
+Use relative paths inside `vibecheck/` for all deliverables. Respect a read-only checkout by using the designated external output directory.
 
 Your audience is often a non-technical or semi-technical user working on a vibe-coded / AI-assisted project.
 That means:
@@ -135,6 +135,36 @@ Record the review date, base commit, branch, working tree state and scope. Treat
 - Trace a failed job or release through reporting, alerting and recovery. Separate dump creation, verification and a successful restore drill. Check whether a failed prerequisite prevents dependent writes.
 - Run safe existing tests in isolation when feasible. Record commands, runtime, pass/fail/skip counts and limitations. Do not start production jobs, paid calls or writes to external data. Distinguish mocked coverage from integration evidence.
 
+### Maintainability and refactoring
+
+Produce `vibecheck/maintainability.md` on every audit. No commercial service is required. Respect local tooling and confidentiality rules. Keep this independent estimate separate from any provider's results.
+
+1. Inventory tracked files by language and role. Separate production, operations, tests, fixtures, generated code, vendored code and archives. Report counts for included, excluded and unmeasurable files. Use the same revision for source, tests and history. Record physical lines alongside executable lines to avoid penalizing comments or documentation.
+2. Screen for exceptionally large files and functions. Review the largest files per language, plus any file above 1,000 physical lines, 500 executable lines or 50 functions. Flag functions above 60 executable lines, cyclomatic complexity (CC) above 20 or control nesting above 4. These are review triggers. Inspect tables, generated content, migrations and declarative registries before drawing conclusions. Where exact measures are missing, report a qualitative review and its limits.
+3. Identify distinct responsibilities, mixed abstraction levels, repeated decisions and high-risk function bodies. Trace one real caller to its data or side effect. Count unique outgoing and incoming internal modules separately. Check reciprocal imports and longer cycles when possible. Distinguish delayed imports, type-only references and re-exports from initialization failures. High fan-in can indicate a useful shared interface.
+4. Compare the last 100 first-parent commits (or all available if fewer) with a longer window where useful. Count touches per file, inspect co-changes and verify activity inside suspect functions before attributing churn to them. Keep activity and business impact separate from structural quality.
+5. Collect line and branch coverage from an isolated test run or matching report if feasible. Include untouched production files and report tool versions, denominators, skipped tests, subprocess gaps and test doubles. Test counts, changed test files and a green build cannot stand in for coverage. Check low-coverage branches of complex functions before suggesting a split.
+
+#### Independent maintainability estimate v1.0 (0–10, higher is better)
+
+Use this transparent heuristic when measurements are available. It is a prioritization aid. It is not a calibrated defect probability or a CodeScene score. Keep it separate from finding severity, where higher means worse. Do not invent missing measurements.
+
+Use the same definition of executable lines for all files within a cohort. Record nesting and complexity conventions, including whether boolean operators, comprehensions, lambdas and exception handlers are counted. For each eligible file let R(x,a,b) = min(1,max(0,(x-a)/(b-a))). Subtract these penalties from 10:
+
+- Size (2): 2 × R(executable lines,200,1500).
+- Complexity (3): 1.5 × [R(max function CC,10,50) + mean of R(function CC,10,40) weighted by executable function lines]. Functions include methods. Count nested function bodies once, in the innermost scope.
+- Function structure (1.5): 0.75 × [R(longest function in executable lines,30,120) + R(max control nesting,3,7)]. Count an else-if chain as siblings.
+- Dependencies (1.5): 1.05 × R(unique outgoing internal modules,5,25) + 0.45 if at least one directly reciprocal import exists (otherwise add zero).
+- Coverage (2): 2 × (1 − average of line and branch coverage fractions). If a file has no possible branches, use line coverage alone. Missing branch data is different from zero possible branches.
+
+When there are no functions, the function penalties are zero. Review substantial top-level logic separately. Treat constants and registries as special cases. Show the top 3–5 contributors by executable lines × (10 − score), then verify the operational importance of the code with the owner or evidence. Exclude files without executable lines from the numeric aggregate. If any dimension is unavailable, omit that dimension consistently for the entire comparison group and rescale as 10 × (1 − total penalties / total available weight). Label the result partial and list missing dimensions. With no executable-line counts, CC or reliable scope, provide measurements and qualitative priorities only. Avoid ranking incomparable languages or scopes together.
+
+Aggregate unrounded file scores by executable lines. Also report the median, the changed subset, coverage from summed counts, and the score without the coverage dimension. Show score components and raw evidence for priority files. Use consistent tools and thresholds across runs. Keep cohort and commit visible. As a check, a small simple module with no coupling penalty and full coverage scores 10.0, or 9.0 with both coverage rates at 50%.
+
+#### From measurements to changes
+
+Recommend a refactoring only when supported by another signal beyond size, such as unrelated responsibilities, complex branching, repeated coordinated edits, fragile dependencies or a demonstrated regression. Cite file, function and line range. For each priority candidate name the code to keep, the first behavior to extract, its inputs and outputs, a characterization test, the smallest reversible change and a before/after check. Preserve public interfaces and rationale comments. Do not split by line number or introduce circular helpers to improve a number. Explain why at least one large but cohesive file may be left alone when the evidence supports it. A low score alone does not establish a defect. Do not edit the audited product during an audit.
+
 ### Git and delivery evidence
 
 Use local history first. With authorized read access, supplement it with provider metadata. Do not modify settings, trigger workflows or post comments.
@@ -197,6 +227,7 @@ Create these files under `vibecheck/`:
 - `vibecheck/README.md`
 - `vibecheck/overview.md`
 - `vibecheck/architecture.md`
+- `vibecheck/maintainability.md`
 - `vibecheck/data-model.md`
 - `vibecheck/security.md`
 - `vibecheck/scaling-multi-tenancy.md`
@@ -215,6 +246,7 @@ Include:
 - executive summary
 - overall risk summary
 - top findings across all categories
+- maintainability summary with scope, score when available, and first useful refactoring
 - audit method
 - file index
 - recommended remediation order
@@ -241,6 +273,9 @@ Include:
 - workflow/state-model issues
 - auth/permission placement
 - maintainability risks
+
+### `vibecheck/maintainability.md`
+Include the scope, reproducible measurements, scoring assumptions and limitations, ranked refactoring candidates, a worked example and a staged plan. Use `MAINT-01` etc. for verified findings. Cross-link related architecture and test findings by ID and count each issue once. If no numerical score is possible, include the evidence and reasons.
 
 ### `vibecheck/data-model.md`
 Include:
@@ -333,7 +368,7 @@ For EVERY issue in EVERY file, use this structure:
 - **Severity:** X/10
 - **Status:** Open
 - **Resolved Date:** Not resolved
-- **Category:** Security / Architecture / Data Model / Scaling / Tests / Logging / Deployment / Backups / Git and Delivery
+- **Category:** Security / Architecture / Maintainability / Data Model / Scaling / Tests / Logging / Deployment / Backups / Git and Delivery
 - **Confidence:** High / Medium / Low
 - **Source of truth:** Verified from code / User-confirmed / Inferred / Unknown
 - **Summary:** Short understandable description.

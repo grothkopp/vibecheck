@@ -34,6 +34,7 @@ your-project/
 │   ├── Plan.md                    ← Prioritized fix list (the main tracker)
 │   ├── overview.md                ← Codebase structure
 │   ├── architecture.md            ← Architecture findings
+│   ├── maintainability.md         ← Code metrics and staged refactoring proposals
 │   ├── data-model.md              ← Data model findings
 │   ├── security.md                ← Security findings
 │   ├── scaling-multi-tenancy.md   ← Scaling findings
@@ -46,6 +47,12 @@ your-project/
 ```
 
 The `/vibecheck-fix` command updates these files as issues are resolved, so the `vibecheck/` folder always reflects current status.
+
+## Maintainability review
+
+The audit screens large files and functions, complex decisions, module dependencies, recent changes and measured test coverage. It proposes small refactorings with behavior checks. A large file alone does not establish a problem.
+
+The optional 0–10 estimate is independent of commercial services. Higher is better. The [audit instructions](vibecheck_audit.md#maintainability-and-refactoring) define the weights, missing-data rules and limits. Older reports without maintainability.md remain usable.
 
 ## Installation
 

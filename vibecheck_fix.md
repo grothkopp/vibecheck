@@ -27,6 +27,10 @@ If no input is given, read `vibecheck/Plan.md` and work through open items top-t
 3. Verify the finding still exists in the current code — it may have been partially or fully addressed since the audit.
 4. If the finding is already resolved, update the audit docs and move on.
 
+## Refactoring a maintainability finding
+
+For a MAINT finding, record the baseline, callers and public behavior first. Add or run a characterization test before moving logic. Extract one cohesive responsibility at a time, preserve the existing entry point and rationale, then rerun the test and relevant integration checks. Measure both the original and new files together, including dependency direction, using the same scope and tools. Document remaining risks. Never mark a finding resolved solely because a file got smaller.
+
 ## Fixing process
 
 For each issue you fix:
